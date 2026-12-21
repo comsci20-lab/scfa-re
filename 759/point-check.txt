@@ -1,0 +1,12 @@
+point2 master 035fee161
+info: ENTRYQA menu x=180 y=120 slot=1 player=Host visualTop=103
+info: ENTRYQA capture 1 slots=12 low=true shown=10 Host/1100/103 -
+info: ENTRYQA menu x=180 y=120 slot=1 player=Host visualTop=103
+info: ENTRYQA capture 2 slots=12 low=true shown=10 Host/1100/103 Joiner/1600/158
+info: ENTRYQA scrolled 2 Host=48 Joiner=103
+point1 PR #759 5392c6bc7
+info: ENTRYQA menu x=180 y=120 slot=1 player=Host visualTop=103
+info: ENTRYQA capture 1 slots=12 low=true shown=10 Host/1100/103 -
+info: ENTRYQA menu x=180 y=120 slot=2 player=Joiner visualTop=103
+info: ENTRYQA capture 2 slots=12 low=true shown=10 Host/1100/158 Joiner/1600/103
+info: ENTRYQA scrolled 2 Host=103 Joiner=48

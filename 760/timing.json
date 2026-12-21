@@ -1,0 +1,146 @@
+{
+  "conditions": {
+    "executable": "8e040c129 x64 Release on both sides",
+    "sha256": "45dec242ec5aa1f6157bf9794e7af8027637a2e7085689a85d4f4024144f1165",
+    "baseLua": "51423835da30d4b8541c356bdfca7cb6951b9159",
+    "prLua": "699e896aa23d6b1f05809a9e821d5e392c8bd5c8",
+    "control": "Windows, two local engine instances on one machine, hidden desktop, both limited to the same 2 logical processors 6 and 7 at Idle. No compile job during recorded runs. Host always uses base Lua, guest alternates as listed. First join in each fresh process. Shared warmed shader caches across runs. 1280x720, /maxfps 60. Older master was the exact branch merge-base.",
+    "service": "Local dummy FAF WebSocket lobby and identities with 75 ms nominal permission delay. No public service. Two native clients, one direct ICE link. No TURN. Map already installed. Changelog marked read and game-file freshness timestamp set before click. No download, update or password required.",
+    "method": "Temporary Lua probes use GetSystemTimeSeconds. TestWalk invokes the Join button handler JoinSelected for the synthetic game listing. Primary end marker immediately after the room ticker first calls view:Refresh() while its frame is visible. Secondary markers shown (room created) and next frame. These are in-engine markers, not a physical click or monitor presentation timestamps.",
+    "order": "warmup base/pr excluded, then ABBAAB. Small sample. No extrapolation to public internet or first-time shader compilation."
+  },
+  "summary": {
+    "base": {
+      "samples": 3,
+      "mediansMs": {
+        "joinHandlerMs": 0.74,
+        "fakeServerMs": 75.43,
+        "firstImportStartMs": 4728.79,
+        "clickToShownMs": 5956.82,
+        "clickToFirstRefreshMs": 5960.29,
+        "clickToNextFrameMs": 6744.68,
+        "clientIceAnswerMs": 4754.71
+      },
+      "clickToFirstRefreshMs": [
+        6507.75,
+        5960.29,
+        5953.06
+      ]
+    },
+    "pr": {
+      "samples": 3,
+      "mediansMs": {
+        "joinHandlerMs": 25.7,
+        "fakeServerMs": 75.39,
+        "firstImportStartMs": 9.21,
+        "clickToShownMs": 5943.9,
+        "clickToFirstRefreshMs": 5947.39,
+        "clickToNextFrameMs": 6493.87,
+        "clientIceAnswerMs": 4705.43
+      },
+      "clickToFirstRefreshMs": [
+        5927.56,
+        6531.24,
+        5947.39
+      ]
+    }
+  },
+  "records": [
+    {
+      "tag": "clock1",
+      "variant": "base",
+      "warmup": true,
+      "joinHandlerMs": 2.21,
+      "fakeServerMs": 75.35,
+      "firstImportStartMs": 4791.48,
+      "clickToShownMs": 6147.15,
+      "clickToFirstRefreshMs": 6152.12,
+      "clickToNextFrameMs": 6562.7,
+      "clientIceAnswerMs": 5144.63
+    },
+    {
+      "tag": "clock2",
+      "variant": "pr",
+      "warmup": true,
+      "joinHandlerMs": 37.67,
+      "fakeServerMs": 75.36,
+      "firstImportStartMs": 14.4,
+      "clickToShownMs": 6232.05,
+      "clickToFirstRefreshMs": 6236.16,
+      "clickToNextFrameMs": 6534.43,
+      "clientIceAnswerMs": 4769.11
+    },
+    {
+      "tag": "clock3",
+      "variant": "base",
+      "warmup": false,
+      "joinHandlerMs": 0.72,
+      "fakeServerMs": 75.43,
+      "firstImportStartMs": 4745.92,
+      "clickToShownMs": 6504.65,
+      "clickToFirstRefreshMs": 6507.75,
+      "clickToNextFrameMs": 6797.09,
+      "clientIceAnswerMs": 4779.62
+    },
+    {
+      "tag": "clock4",
+      "variant": "pr",
+      "warmup": false,
+      "joinHandlerMs": 25.7,
+      "fakeServerMs": 75.18,
+      "firstImportStartMs": 8.94,
+      "clickToShownMs": 5924.38,
+      "clickToFirstRefreshMs": 5927.56,
+      "clickToNextFrameMs": 6493.87,
+      "clientIceAnswerMs": 4705.43
+    },
+    {
+      "tag": "clock5",
+      "variant": "pr",
+      "warmup": false,
+      "joinHandlerMs": 14.81,
+      "fakeServerMs": 75.54,
+      "firstImportStartMs": 13.77,
+      "clickToShownMs": 6528.15,
+      "clickToFirstRefreshMs": 6531.24,
+      "clickToNextFrameMs": 6745.89,
+      "clientIceAnswerMs": 4702.94
+    },
+    {
+      "tag": "clock6",
+      "variant": "base",
+      "warmup": false,
+      "joinHandlerMs": 0.88,
+      "fakeServerMs": 75.31,
+      "firstImportStartMs": 4728.79,
+      "clickToShownMs": 5956.82,
+      "clickToFirstRefreshMs": 5960.29,
+      "clickToNextFrameMs": 6744.68,
+      "clientIceAnswerMs": 4754.71
+    },
+    {
+      "tag": "clock7",
+      "variant": "base",
+      "warmup": false,
+      "joinHandlerMs": 0.74,
+      "fakeServerMs": 76.64,
+      "firstImportStartMs": 4690.71,
+      "clickToShownMs": 5950.12,
+      "clickToFirstRefreshMs": 5953.06,
+      "clickToNextFrameMs": 6246.54,
+      "clientIceAnswerMs": 4693.89
+    },
+    {
+      "tag": "clock8",
+      "variant": "pr",
+      "warmup": false,
+      "joinHandlerMs": 26.82,
+      "fakeServerMs": 75.39,
+      "firstImportStartMs": 9.21,
+      "clickToShownMs": 5943.9,
+      "clickToFirstRefreshMs": 5947.39,
+      "clickToNextFrameMs": 6240.4,
+      "clientIceAnswerMs": 4741.24
+    }
+  ]
+}

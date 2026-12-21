@@ -1,0 +1,28 @@
+PR #760 notification check on a local WebSocket fixture
+Windows x64 engine 8e040c129, PR Lua 699e896aa. Automated launcher test walk at 1280x720.
+notify.lua was unchanged. The walk counted calls through PollChat and disabled OS notifications.
+The local fixture used synthetic identities and supplied social information before player_info.
+FirstQA received an online event for FriendB. The fixture dropped the socket. The engine reconnected.
+A second welcome on the reconnected socket switched the simulated identity to SecondQA.
+An update and a private notice were seeded through notifier:Add. Friend notices came from player_info.
+No production FAF login, account credentials, human players, or live chat messages were used.
+friends, messages and updates count notices in the bell. chatPollsWithFailedLobby counts PollChat calls.
+
+Selected engine log lines
+info: Engine build: 8e040c1 x64 Release (detached, 2026.12.004-210-g8e040c1)
+info: LAUNCHER: notice: update: Fixture update - For all accounts
+info: NOTIFYQA start login= lobby=connecting players=0 friends=0 messages=0 updates=1 friendToasts=0 messageToasts=0 chatPolls=0 failed=nil
+info: NOTIFYQA preWelcome login= lobby=connecting players=0 friends=0 messages=0 updates=1 friendToasts=0 messageToasts=0 chatPolls=0 failed=nil
+info: NOTIFYQA emptyRoster login=FirstQA lobby=signedin players=0 friends=0 messages=0 updates=1 friendToasts=0 messageToasts=0 chatPolls=1 failed=nil
+info: NOTIFYQA seed login=FirstQA lobby=signedin players=2 friends=0 messages=0 updates=1 friendToasts=0 messageToasts=0 chatPolls=3 failed=nil
+info: LAUNCHER: notice: friend: FriendB is online - Your friend came online.
+info: NOTIFYQA online login=FirstQA lobby=signedin players=3 friends=1 messages=0 updates=1 friendToasts=1 messageToasts=0 chatPolls=5 failed=nil
+info: NOTIFYQA retry login=FirstQA lobby=failed players=3 friends=1 messages=0 updates=1 friendToasts=1 messageToasts=0 chatPolls=8 failed=nil
+info: NOTIFYQA reconnected login=FirstQA lobby=signedin players=3 friends=1 messages=0 updates=1 friendToasts=0 messageToasts=0 chatPolls=18 failed=nil
+info: LAUNCHER: notice: message: First account only - Fixture message
+info: NOTIFYQA chatPollsWithFailedLobby=10
+info: NOTIFYQA private login=FirstQA lobby=signedin players=3 friends=1 messages=1 updates=1 friendToasts=0 messageToasts=1 chatPolls=19 failed=nil
+info: NOTIFYQA switched login=SecondQA lobby=signedin players=4 friends=0 messages=0 updates=1 friendToasts=0 messageToasts=0 chatPolls=22 failed=nil
+info: LAUNCHER: notice: friend: FriendC is online - Your friend came online.
+info: NOTIFYQA secondOnline login=SecondQA lobby=signedin players=5 friends=1 messages=0 updates=1 friendToasts=1 messageToasts=0 chatPolls=24 failed=nil
+info: NOTIFYQA PASS login=SecondQA lobby=signedin players=5 friends=1 messages=0 updates=1 friendToasts=1 messageToasts=0 chatPolls=26 failed=nil
