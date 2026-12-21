@@ -1,0 +1,25 @@
+info: NETLINK: native mode, the game links every peer itself, relay only, redundancy 2, lane encrypted with peers that offer it
+info: NETLINK: peer Joiner(1401): initiating ICE as offerer, attempts in the last 2 minutes: 0
+info: ENTRYQA chat Connecting to Joiner...
+info: NETLINK: peer Joiner(1401): connected, selected pair: [redacted] typ srflx <-> [redacted] typ relay
+info: NETLINK: peer 1401 connected, connected
+info: NETLINK: peer 1401 connected, connected
+info: ENTRYQA chat Connection to Joiner established.
+info: ENTRYQA chat Joiner is linked through a relay (no direct path was found)
+info: ENTRYQA status relay t=14.76754283905
+info: ENTRYQA rightclick Joiner layout=wideRated ui=cfunction peer=Joiner SP=nil owner=1401 me=1400 mode=peer transport=native path=relayed id=string/1401 Left=1011
+info: ENTRYQA pick Reconnect t=16.076778411865
+info: NETLINK: peer 1401 reconnect asked
+info: ENTRYQA chat Reconnect requested for Joiner. If we started the link, we retry now. Otherwise we wait for their next offer.
+info: NETLINK: peer Joiner(1401): connection lost: reconnect asked (state connected)
+info: NETLINK: peer Joiner(1401): initiating ICE as offerer, attempts in the last 2 minutes: 1
+info: ENTRYQA status linking t=16.399740219116
+info: NETLINK: peer Joiner(1401): connected, selected pair: [redacted] typ srflx <-> [redacted] typ relay
+info: NETLINK: peer 1401 connected, connected
+info: NETLINK: peer 1401 connected, connected
+info: ENTRYQA chat Joiner is linked through a relay (no direct path was found)
+info: ENTRYQA status relay t=16.728935241699
+info: ENTRYQA rightclick Joiner layout=wideRated ui=cfunction peer=Joiner SP=nil owner=1401 me=1400 mode=peer transport=native path=relayed id=string/1401 Left=1011
+info: ENTRYQA pick Reconnect t=17.644775390625
+info: ENTRYQA chat Wait 14 s before retrying Joiner.
+info: ENTRYQA complete 18.576906204224

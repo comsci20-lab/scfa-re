@@ -1,0 +1,7 @@
+info: QA764 opening live tab
+info: QA764 listed 21 public games
+info: QA764 Watch on public live game 28300537
+info: ONLINE: requesting live replay for game 28300537
+info: LAUNCHER: received the first live replay bytes for game 28300537
+info: QA764 replay UI created
+info: QA764 replay advanced to game second 9.308180809021

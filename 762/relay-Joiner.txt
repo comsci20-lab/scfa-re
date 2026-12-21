@@ -1,0 +1,10 @@
+info: NETLINK: native mode, the game links every peer itself, relay only, redundancy 2, lane encrypted with peers that offer it
+info: NETLINK: peer Host(1400): initiating ICE as answerer, attempts in the last 2 minutes: 0
+info: NETLINK: peer Host(1400): connected, selected pair: [redacted] typ srflx <-> [redacted] typ prflx
+info: NETLINK: peer 1400 connected, connected
+info: NETLINK: peer 1400 connected, connected
+info: NETLINK: peer Host(1400): connection lost: new offer (state connected)
+info: NETLINK: peer Host(1400): initiating ICE as answerer, attempts in the last 2 minutes: 1
+info: NETLINK: peer Host(1400): connected, selected pair: [redacted] typ srflx <-> [redacted] typ prflx
+info: NETLINK: peer 1400 connected, connected
+info: NETLINK: peer 1400 connected, connected
