@@ -25,6 +25,7 @@
 #include "moho/task/CTaskThread.h"
 #include "SDesyncInfo.h"
 #include "SSyncFilter.h"
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -1096,6 +1097,8 @@ namespace moho
     fa::string mDesyncLogLine;
     fa::list<fa::string> mDesyncLogLines;
     bool mIsDesyncFree;
+    // Diagnostic only. Headless reads this from the observer thread after the final packet.
+    std::atomic<unsigned> mChecksumComparisons{0};
 
     scfa::MD5Context mContext;
     scfa::MD5Digest mSimHashes[128];

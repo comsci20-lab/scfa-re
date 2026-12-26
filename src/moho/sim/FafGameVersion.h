@@ -118,8 +118,9 @@ namespace moho
   /**
    * Fixes the game version and the active simulation fixes for a session that is about to create its sim: the recorded
    * version for a replay, the game data's version otherwise (`SCFA_GetGameDataVersion`).
+   * Returns the names of required fixes this build lacks, before any test overrides.
    */
-  void SCFA_BeginSession(bool isReplay, std::string_view scenarioInfoText = {});
+  std::string SCFA_BeginSession(bool isReplay, std::string_view scenarioInfoText = {});
 
   /**
    * Added in our engine implementation (flow-field pathing): the key in a launch's `ScenarioInfo.Options` that says

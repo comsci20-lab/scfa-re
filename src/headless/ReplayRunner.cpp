@@ -83,7 +83,7 @@
 #include "headless/ReplayEffectOps.h"
 #include "headless/ReplayKeyframes.h"
 #include "headless/ReplayMoments.h"
-#include "online/Json.h"
+#include "online/ReplayReport.h"
 #include <fstream>
 #if SCFA_SERVER_MODE
 // The wire format and the remote client (src/remote), built only with SCFA_SERVER_MODE:
@@ -448,14 +448,17 @@ namespace scfa::headless
       }
 
       void Write(
-        const std::string& path
+        const std::string& path,
+        bool gameEnded,
+        unsigned comparisons
       )
       {
         if (samples.empty() || samples.size() >= 2400)
           return;
         if (!latest.members.empty())
           samples.push_back(std::move(latest));
-        std::ofstream(path, std::ios::binary) << online::ToJson(online::JsonArray(std::move(samples)));
+        std::ofstream(path, std::ios::binary)
+          << online::ToJson(online::ReplayReport(std::move(samples), gameEnded, comparisons));
       }
     };
 
@@ -778,7 +781,12 @@ namespace scfa::headless
 
     // `WLD_DoLoading`: the game version (and with it the engine patches) is fixed before the
     // driver creates the sim.
-    moho::SCFA_BeginSession(sessionInfo->mIsReplay, moho::SCFA_SessionScenarioText(*sessionInfo));
+    const auto missing = moho::SCFA_BeginSession(sessionInfo->mIsReplay, moho::SCFA_SessionScenarioText(*sessionInfo));
+    if (sessionInfo->mIsReplay && !missing.empty()) {
+      result.error = "Replay requires unavailable sim fixes: " + missing;
+      moho::ReleaseWldGameDataHandles(&gameData);
+      return result;
+    }
 
     // The session keeps these for the whole game; so does this run.
     std::unique_ptr<LuaPlus::LuaState> sessionState(gameData.mState);
@@ -1734,8 +1742,6 @@ namespace scfa::headless
     moho::Sim::SetSyncObserver(nullptr);
 #endif
     result.playSeconds = SecondsSince(playStart);
-    if (!options.analysisPath.empty())
-      analysis.Write(options.analysisPath);
     if (moments) {
       moments->Finish();
     }
@@ -1755,6 +1761,18 @@ namespace scfa::headless
       (void)::WaitForSingleObject(syncAvailable, 50);
     }
     result.mismatches = ChecksumMismatchCount();
+    if (!liveLockstep && !liveRejoin && !rejoinRehearsal) {
+      const auto* sim = simDriver->GetSimForReplayCheck();
+      const unsigned comparisons =
+        sim && options.RecordedChecksumsComparable() ? sim->mChecksumComparisons.load(std::memory_order_relaxed) : 0;
+      std::println("[{}] REPLAY complete={} checksumComparisons={}", label, result.gameOver, comparisons);
+      if (
+        !options.analysisPath.empty() && result.started && result.gameOver && !result.crashed && !result.timedOut &&
+        result.mismatches == 0 && result.desyncReports == 0
+      ) {
+        analysis.Write(options.analysisPath, result.gameEnded, comparisons);
+      }
+    }
 #if SCFA_SERVER_MODE
     if (seatFeed) {
       std::printf("[%s] %s\n", label, seatFeed->Report().c_str());

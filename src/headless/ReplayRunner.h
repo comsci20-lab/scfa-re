@@ -28,6 +28,12 @@ namespace scfa::headless
 {
   struct SReplayOptions
   {
+    static constexpr int kRecordedChecksumPeriod = 50;
+    [[nodiscard]] bool RecordedChecksumsComparable() const noexcept
+    {
+      return checksumPeriod <= 0 || checksumPeriod == kRecordedChecksumPeriod;
+    }
+
     std::string replayPath; // `.scfareplay`
     std::string label;      // prefix of every line headless prints
     int focusArmy = -1;     // the army whose view `Sim::Sync` builds; -1 = observer

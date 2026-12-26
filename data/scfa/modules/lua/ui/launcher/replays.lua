@@ -1305,9 +1305,17 @@ function Build(launcher, page)
         return 'Analyse', false
     end
 
+    local function ReportStatus(report)
+        local count = report.comparisons or 0
+        local checks = count == 0 and 'Unchecked' or
+            (count == 1 and '1 checksum matched' or tostring(count) .. ' checksums matched')
+        return checks .. (report.gameEnded and ' / Game ended' or ' / No end signal')
+    end
+
     function view:DisplayReport()
         local ok, why = pcall(self.OpenAnalysis, self, self.reportData)
-        self.status, self.statusColor = ok and 'Report ready.' or tostring(why), ok and C.good or C.bad
+        self.status = ok and ReportStatus(self.reportData) or tostring(why)
+        self.statusColor = ok and (self.reportData.comparisons == 0 and C.accent or C.good) or C.bad
     end
 
     function view:StartAnalysis(key, path)
@@ -1334,14 +1342,14 @@ function Build(launcher, page)
         self:ShowDetails()
     end
 
-    function view:OpenAnalysis(samples)
+    function view:OpenAnalysis(result)
         local analysis = import('/scfa/modules/lua/ui/game/matchanalysis.lua')
         local report = import('/scfa/modules/lua/ui/game/endglass.lua')
-        local data, players = analysis.Replay(samples, self.reportRoster)
+        local data, players = analysis.Replay(result.samples, self.reportRoster)
         local item = self.selected
         local info = self.tab == 'local' and self:Info(item)
         local meta = { players = players, id = item.id or info and info.uid,
-            caption = (item.title or self:Title(item) or '') .. '   /   ' .. analysis.Clock(data.seconds) }
+            caption = ReportStatus(result) .. '   /   ' .. (item.title or self:Title(item) or '') .. '   /   ' .. analysis.Clock(data.seconds) }
         local ok, screen = pcall(report.Open, nil, data, report.Close, nil, meta)
         if not ok then
             report.Close()
@@ -1417,7 +1425,8 @@ function Build(launcher, page)
             if self.reportFor == self.analysisFor or self.reportPath == self.analysisPath then
                 self.reportData, self.reportChecked = job.data, true
             end
-            self.status, self.statusColor = 'Analysis 100% complete. Select the replay to show analytics.', C.good
+            self.status = 'Replay complete. ' .. ReportStatus(job.data)
+            self.statusColor = job.data.comparisons == 0 and C.accent or C.good
             if self.openWhenReady and selected == self.analysisFor then
                 self.reportFor, self.reportData, self.reportChecked = selected, job.data, true
                 self:DisplayReport()

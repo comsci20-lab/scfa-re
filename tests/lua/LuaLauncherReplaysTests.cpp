@@ -83,6 +83,44 @@ namespace
 
   TEST_F(
     LuaLauncherReplays,
+    ReopenedReportsKeepChecksumCoverage
+  )
+  {
+    Run(R"(
+        view.tab, view.selected = 'local', {path = 'scores.scfareplay', title = 'Final'}
+        function view:ShowDetails() end
+        function view:Info() return {} end
+        function import(path)
+            if path:find('matchanalysis') then
+                return {Replay = function(samples)
+                    assert(samples[1].tick == 17)
+                    return {seconds = 1.7}, {}
+                end, Clock = tostring}
+            end
+            return {Open = function(_, _, _, _, meta) caption = meta.caption return {} end}
+        end
+        local report = {complete = true, gameEnded = false, comparisons = 0, samples = {{tick = 17}}}
+        function FafLibrary_ReplayAnalysis() return 42 end
+        function FafLibrary_CachedReplayAnalysis() return 13 end
+        function FafLibrary_Job(id) return {state = 'done', data = report} end
+        view:Analyse()
+        view:PollAnalytics(true)
+        assert(view.status:find('Unchecked'))
+        for _, count in ipairs({0, 3}) do
+            view.reportFor, view.reportData = nil, nil
+            report.comparisons = count
+            view:CheckReport(view.selected)
+            view:PollAnalytics(false)
+            function FafLibrary_ReplayAnalysis() error('cache hit must not start playback') end
+            view:Analyse()
+            assert(caption:find(count == 0 and 'Unchecked' or '3 checksums matched'))
+            assert(caption:find('No end signal'))
+        end
+    )");
+  }
+
+  TEST_F(
+    LuaLauncherReplays,
     AnalyticsKeepsRunningOffPageAndUsesSavedReports
   )
   {
