@@ -67,9 +67,6 @@ namespace
   constexpr int kExitCrash = 3;
   constexpr int kExitBadInput = 4;
 
-  /// `sim_ChecksumPeriod` of the players' games, the period the recorded checksums were taken at.
-  constexpr int kRecordedChecksumPeriod = 50;
-
   std::string gLabel = "headless";
 
 #if defined(SCFA_COVERAGE_PROFILE)
@@ -929,8 +926,7 @@ int HEADLESS_Main(
   moho::FLOW_LogStats("replay end");
   // The players' clients recorded their checksums at the game's period; any other period
   // digests different spans of hashed data, so those comparisons say nothing.
-  const bool recordedChecksumsComparable =
-    options.checksumPeriod <= 0 || options.checksumPeriod == kRecordedChecksumPeriod;
+  const bool recordedChecksumsComparable = options.RecordedChecksumsComparable();
   if (!result.started && !result.crashed && !result.error.empty() && result.beats == 0) {
     // Refused before its first beat, with the ERROR line above saying why: no checksum was compared, so the line
     // carries no count that a reader could take for a game played in sync.
@@ -950,7 +946,7 @@ int HEADLESS_Main(
       label,
       result.gameEnded ? "True" : "False",
       options.checksumPeriod,
-      kRecordedChecksumPeriod,
+      options.kRecordedChecksumPeriod,
       result.crashed ? "True" : "False",
       result.timedOut ? " timeout=True" : ""
     );

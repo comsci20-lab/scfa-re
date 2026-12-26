@@ -2062,7 +2062,14 @@ namespace
 
     // A replay without the record takes its fixes from its recorded version; with it, from the record alone.
     SCFA_SetReplayGameVersion(3836);
-    SCFA_BeginSession(true, scenarioText([](auto&) {}));
+    const auto missingFixes = [&](const char* names) {
+      return SCFA_BeginSession(true, scenarioText([names](auto& options) {
+        options.SetString(kScfaSimFixesOption, names);
+      }));
+    };
+    EXPECT_EQ(missingFixes("ShieldRepair,FutureFix"), "FutureFix");
+    EXPECT_EQ(missingFixes("FlowFieldPathing"), SCFA_FlowFieldBuilt() ? "" : "FlowFieldPathing");
+    EXPECT_TRUE(SCFA_BeginSession(true, scenarioText([](auto&) {})).empty());
     EXPECT_EQ(
       gScfaSessionSimFixes, bit(EScfaSimFix::AimLeadOncePerTick) | bit(EScfaSimFix::TargetPointCollisionCentre)
     );

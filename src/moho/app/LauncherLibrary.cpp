@@ -49,7 +49,9 @@
 #include "moho/sim/CWldSession.h"
 #include "online/FafReplay.h"
 #include "online/FafVault.h"
+#include "online/ReplayReport.h"
 #include "online/Zip.h"
+#include "moho/sim/FafGameVersion.h"
 #include "platform/Http.h"
 #include "platform/PlatformDefines.h"
 #include "platform/Process.h"
@@ -719,7 +721,7 @@ namespace
       if (error || bytes == 0 || bytes > 64u * 1024u * 1024u)
         return false;
       auto parsed = ParseJson(ReadFile(file, static_cast<std::size_t>(bytes)));
-      if (!parsed || parsed->items.empty() || !parsed->items.front().Get("armies"))
+      if (!parsed || !ValidReplayReport(*parsed))
         return false;
       job.answer = std::move(*parsed);
       return true;
@@ -803,6 +805,8 @@ namespace
       if ((*child)->ExitCode() == 1) {
         return job.Fail("Replay simulation mismatch. No report saved. Check the game's version and mods.");
       }
+      if ((*child)->ExitCode() == 4)
+        return job.Fail("Replay incompatible or unreadable. Check observer.log for required sim fixes.");
       return job.Fail("Replay could not finish. Check its map, mods and game version with Watch.");
     }
     std::filesystem::rename(output, cache, error);
@@ -819,7 +823,8 @@ namespace
   {
     const auto path = moho::PathFromUtf8(lua_isstring(L, 1) ? lua_tostring(L, 1) : "");
     const auto init = moho::PathToUtf8(moho::ONLINE_InitFile());
-    const auto folder = moho::ONLINE_CacheFolder() / "replay-reports-v1";
+    const auto folder = moho::ONLINE_CacheFolder() / "replay-reports-v2" /
+      (std::string(scfa::diag::BuildCommit()) + (moho::SCFA_FlowFieldBuilt() ? "-flow" : "-classic"));
     lua_pushnumber(L, static_cast<lua_Number>(StartJob("analysis", [path, init, folder](Job& job) {
       AnalyseReplay(job, path, init, folder, CacheOnly);
     })));

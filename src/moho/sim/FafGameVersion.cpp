@@ -500,7 +500,7 @@ namespace moho
     return std::string_view(launchInfo->mScenarioInfo.data(), launchInfo->mScenarioInfo.size());
   }
 
-  void SCFA_BeginSession(
+  std::string SCFA_BeginSession(
     const bool isReplay,
     const std::string_view scenarioInfoText
   )
@@ -533,8 +533,8 @@ namespace moho
     std::uint32_t fixes = 0u;
     std::string recordedText;
     const bool recorded = LaunchSimFixesText(scenarioInfoText, recordedText);
+    std::string unknown;
     if (recorded) {
-      std::string unknown;
       fixes = SCFA_ParseSimFixNames(recordedText, unknown);
       if (!unknown.empty()) {
         scfa::Warnf("This game plays with sim fixes this build doesn't have (%s): it will desync.", unknown.c_str());
@@ -547,6 +547,9 @@ namespace moho
       fixes = SimFixesFor(inputs);
     }
     if ((fixes & (1u << static_cast<std::uint32_t>(EScfaSimFix::FlowFieldPathing))) != 0u && !SCFA_FlowFieldBuilt()) {
+      if (!unknown.empty())
+        unknown += ',';
+      unknown += "FlowFieldPathing";
       scfa::Warnf("This game plays with flow-field pathing, which this build doesn't have: it will desync.");
     }
     std::string forced;
@@ -565,6 +568,7 @@ namespace moho
       forced.empty() ? "" : ", forced:",
       forced.c_str()
     );
+    return unknown;
   }
 
   int SCFA_ParseReplayGameVersion(

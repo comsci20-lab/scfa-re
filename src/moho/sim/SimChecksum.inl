@@ -198,6 +198,7 @@ void Sim::VerifyChecksum(
   scfa::MD5Digest* expected = &mSimHashes[beat & 0x7F];
 
   const bool same = std::memcmp(expected, &checksum, sizeof(scfa::MD5Digest)) == 0;
+  mChecksumComparisons.fetch_add(1, std::memory_order_relaxed);
   const bool voting = SIM_StateVoteOn();
 
   // Added in our engine implementation (issue #216): every compared report, matching or not,

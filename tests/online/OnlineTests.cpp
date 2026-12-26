@@ -67,6 +67,7 @@
 #include "online/LaunchArgs.h"
 #include "online/ReplayRelay.h"
 #include "online/Json.h"
+#include "online/ReplayReport.h"
 #include "online/Url.h"
 #include "platform/Http.h"
 #include "platform/Process.h"
@@ -4388,3 +4389,31 @@ TEST(
 }
 
 #endif
+
+TEST(
+  OnlineReplayReport,
+  ReloadRequiresCompletionButNotVictoryOrRecordedChecksums
+)
+{
+  using namespace scfa::online;
+  const auto samples = ParseJson(R"([{"tick":17,"armies":[{"index":7,"name":"Scout","score":{}}]}])");
+  ASSERT_TRUE(samples);
+  EXPECT_FALSE(ValidReplayReport(*samples));
+  for (const unsigned count : {0u, 3u}) {
+    const auto saved = ToJson(ReplayReport(samples->items, count > 0, count));
+    const auto loaded = ParseJson(saved);
+    ASSERT_TRUE(loaded);
+    EXPECT_TRUE(ValidReplayReport(*loaded));
+    EXPECT_EQ(loaded->Number("comparisons", -1), count);
+    EXPECT_EQ(loaded->Bool("gameEnded"), count > 0);
+  }
+  const auto incomplete = JsonObject(
+    {{"complete", JsonBool(false)},
+     {"gameEnded", JsonBool(true)},
+     {"comparisons", JsonNumber(3)},
+     {"samples", *samples}}
+  );
+  EXPECT_FALSE(ValidReplayReport(incomplete));
+  EXPECT_FALSE(ValidReplayReport(ReplayReport({}, true, 2)));
+  EXPECT_FALSE(ValidReplayReport(ReplayReport({JsonObject({})}, false, 0)));
+}
